@@ -75,6 +75,11 @@ describe('rankTabs', () => {
     assert.deepEqual(rankTabs('xyz', [noisy], 1), []);
   });
 
+  it('drops loose matches scattered across a title', () => {
+    const music = { id: 6, windowId: 1, index: 6, title: 'Deep Focus – Music', url: 'https://music.example.com/focus' };
+    assert.deepEqual(rankTabs('docs', [music], 1), []);
+  });
+
   it('ignores query strings and fragments', () => {
     const tracked = { id: 8, windowId: 1, index: 5, title: 'Shop', url: 'https://shop.example.com/cart?utm_campaign=winter#top' };
     assert.deepEqual(rankTabs('winter', [tracked], 1), []);

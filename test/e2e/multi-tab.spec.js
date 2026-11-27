@@ -173,3 +173,28 @@ test('errors are shown while searching', async ({ context, extensionUrl, openTab
   expect(await popup.evaluate(() => document.documentElement.dataset.closed)).toBeUndefined();
   await expect(popup.locator('#search-view')).toBeVisible();
 });
+
+test('Ctrl+X / Shift+Delete close the highlighted tab and keep searching', async ({ context, extensionUrl, openTabs }) => {
+  const observer = await openTabs(['Stale Jira 1', 'Stale Jira 2', 'Stale Jira 3', 'Keep Me']);
+  const before = await tabCount(observer);
+  const popup = await openPopup(context, extensionUrl);
+  await popup.keyboard.press('w');
+  await popup.keyboard.type('stale jira');
+  const titles = popup.locator('#results li .title');
+  await expect(titles).toHaveCount(3);
+
+  await popup.keyboard.press('ArrowDown'); // highlight the 2nd result
+  const second = await titles.nth(1).textContent();
+  await popup.keyboard.press('Control+x');
+  await expect(titles).toHaveCount(2);
+  await expect(titles).not.toContainText([second]);
+  await expect(popup.locator('#results li').nth(1)).toHaveAttribute('aria-selected', 'true');
+  await expect(popup.locator('#status')).toHaveText(`Closed "${second}"`);
+
+  await popup.keyboard.press('Shift+Delete');
+  await popup.keyboard.press('Control+x');
+  await expect(titles).toHaveCount(0);
+  await expect(popup.locator('#empty')).toBeVisible();
+  await expect.poll(() => tabCount(observer)).toBe(before - 3 + 1); // +1 popup tab
+  expect(await popup.evaluate(() => document.documentElement.dataset.closed)).toBeUndefined();
+});

@@ -24,7 +24,8 @@
     "lint:firefox": "npx --yes web-ext@8 lint --source-dir src",
     "build": "rm -rf dist && mkdir -p dist && cd src && zip -qr ../dist/tabchord.zip . -x '*.DS_Store' -x '.*'",
     "demo": "node scripts/demo/record.js",
-    "icons": "node scripts/icons/render.js"
+    "icons": "node scripts/icons/render.js",
+    "store-assets": "node scripts/demo/screenshots.js"
   },
   "devDependencies": {
     "@playwright/test": "1.44.1"

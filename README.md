@@ -1,95 +1,59 @@
 # TabChord
 
+**A tmux-style tab switcher for Chrome and Firefox.** Press a prefix key, then one key, to search, flip, jump to, open or close tabs, without touching the mouse.
+
 ![TabChord demo: prefix key, fuzzy search, last-used and jump-to-tab](docs/demo.gif)
 
-**A tmux-style tab switcher for Chrome and Firefox.** Press a prefix key, then one follow-up key, to fuzzy-search, flip, jump to, open or close tabs without touching the mouse.
+## Install
 
-Press the prefix (default **Ctrl+A** on macOS, **Alt+A** elsewhere), then:
+### Chrome, Edge, Brave, Arc
 
-| Key   | Action                                    |
-| ----- | ----------------------------------------- |
-| `w`   | Fuzzy-search all tabs (title + URL)       |
-| `l`   | Last used tab                             |
-| `n`/`p` | Next / previous tab                     |
-| `c`   | New tab                                   |
-| `x`   | Close current tab                         |
-| `1–9` | Jump to tab N (`9` = last tab)            |
-| `,`   | Shortcut settings                         |
-| `Esc` | Cancel                                    |
+> Chrome Web Store listing: coming soon.
 
-In search: type to filter, `↑`/`↓` (or `Tab`, `Ctrl+J`/`Ctrl+K`) to move, `Enter` to switch. Search covers every window; space-separated words match in any order (`issues api`), against the title or the URL (query strings are ignored). With an empty query, tabs are listed most-recently-used first, so `prefix → w → Enter` toggles to your previous tab.
+1. Download **[tabchord.zip](https://github.com/pajaydev/TabChord/releases/latest/download/tabchord.zip)** and unzip it.
+2. Open `chrome://extensions` and turn on **Developer mode** (top right).
+3. Click **Load unpacked** and select the unzipped folder.
 
-Follow-up keys also work if you're still holding Ctrl from the prefix (`C-a C-w`, tmux-style), and with Shift / Caps Lock on.
+### Firefox
 
-### Why not Chrome's built-in tab search or Vimium?
+> Firefox Add-ons listing: coming soon.
 
-Chrome's tab search (`Ctrl/Cmd+Shift+A`) is search only. Vimium-style extensions need access to every page and don't run on `chrome://` pages, PDFs or the Web Store. TabChord gives you one chord for search, last-tab toggle, jump-to-N, next/prev, new and close; it works on every page, in Chrome and Firefox, and reads none of your page content.
+1. Download **[tabchord.zip](https://github.com/pajaydev/TabChord/releases/latest/download/tabchord.zip)** and unzip it.
+2. Open `about:debugging#/runtime/this-firefox` and click **Load Temporary Add-on…**.
+3. Select `manifest.json` in the unzipped folder.
 
-All follow-up keys can be rebound in the settings popup (gear icon, or `prefix → ,`). There's also an option to skip the follow-up key and open straight into search.
+Firefox removes temporary add-ons when it restarts; the Add-ons listing installs permanently.
 
-## Install (development)
+## Usage
 
-**Chrome / Edge / Brave:** open `chrome://extensions`, enable *Developer mode*, click *Load unpacked*, and pick the `src/` folder.
+Press the prefix: **Ctrl+A** on macOS, **Alt+A** on Windows/Linux. Then press one key:
 
-**Firefox:** open `about:debugging#/runtime/this-firefox`, click *Load Temporary Add-on…*, and pick `src/manifest.json`.
+| Key | Action |
+| --- | --- |
+| `w` | Search all tabs in all windows |
+| `l` | Last used tab |
+| `1`–`9` | Jump to tab N (`9` = last) |
+| `n` / `p` | Next / previous tab |
+| `c` | New tab |
+| `x` | Close current tab |
+| `,` | Settings |
 
-### Changing the prefix key
+**In search:** type to filter, `↑`/`↓` to move, `Enter` to switch, `Ctrl+X` to close the highlighted tab. Words match in any order, against the title or URL. An empty search lists tabs most-recently-used first, so `prefix` → `w` → `Enter` flips to your previous tab.
 
-Browsers own extension shortcuts, so the prefix key is changed on the browser's page (the settings popup links to it):
+**Customize:**
+- Follow-up keys: rebind them in settings (`prefix` → `,`).
+- Prefix key: the browser owns it. Change it at `chrome://extensions/shortcuts`, or in Firefox at `about:addons` → ⚙ → **Manage Extension Shortcuts**.
 
-- Chrome: `chrome://extensions/shortcuts`
-- Firefox: `about:addons` → ⚙ → *Manage Extension Shortcuts*
+## Why TabChord
 
-> On Windows/Linux, `Ctrl+A` is select-all, so it isn't the default there. You can still bind it if you like.
+- **Works on every page**, including `chrome://` pages, PDFs and the Web Store, where content-script extensions can't run.
+- **Private:** only the `tabs` and `storage` permissions. It never reads page content and collects no data ([privacy policy](PRIVACY.md)).
+- **More than search:** one prefix for search, last-tab toggle, jump-to-N, next/prev, new and close.
+- **Chrome and Firefox.** Requires Chrome 121+ or Firefox 115+.
 
-## Known limitations
+## Contributing
 
-- The prefix key is a browser extension shortcut, so the browser decides which combos are allowed (some, like `Ctrl+T`, are reserved). It needs focus in a browser window.
-- The search list shows at most 200 tabs at once; keep typing to narrow it down.
-- Requires Chrome 121+ (for tab recency) or Firefox 115+.
-
-## Development
-
-```sh
-npm install          # uses the public npm registry (see .npmrc)
-npm test             # unit tests (node:test, no browser)
-npm run test:e2e     # Playwright: loads the extension in Chromium (incl. 200+ tabs, multi-window)
-npm run lint:firefox # web-ext lint for Firefox compatibility
-npm run build        # zips src/ into dist/tabchord.zip
-npm run icons        # renders src/icons/*.svg to the PNG sizes in the manifest
-npm run demo         # re-records docs/demo.gif (needs ffmpeg; opens a Chrome window)
-```
-
-No build step or runtime dependencies: the extension is plain ES modules in `src/`.
-
-```
-src/
-  manifest.json       MV3 manifest (Chrome + Firefox)
-  lib/
-    keymap.js         action list, key validation, key → action (pure)
-    fuzzy.js          fuzzy matcher + tab ranking (pure)
-    tab-select.js     next/prev/jump/last-used selection (pure)
-    tabs.js           tabs/windows API wrappers
-    settings.js       storage.sync load/save
-    browser.js        chrome/browser namespace shim
-  popup/              prefix view + search view
-  options/            shortcut settings
-  styles/base.css     shared theme (light/dark)
-  icons/              icon.svg (+ simplified icon-16.svg) and rendered PNGs
-test/
-  unit/               logic tests
-  e2e/                Playwright tests against the real extension
-```
-
-### Design notes
-
-- **No background script.** The prefix shortcut is `_execute_action`, which opens the popup directly. That keeps it working on every page, including `chrome://` pages and PDFs where content scripts can't run.
-- **Keys pressed while the popup is loading are buffered**, including Enter, so a fast `prefix, w, query, Enter` switches to the right tab instead of being dropped.
-- **Permissions:** only `tabs` (to read titles/URLs) and `storage` (to sync settings). Search results are rendered with DOM text nodes, never `innerHTML`.
-
-## Privacy
-
-TabChord collects no data. See [PRIVACY.md](PRIVACY.md).
+See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, tests and project layout.
 
 ## License
 

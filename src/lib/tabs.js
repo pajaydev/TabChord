@@ -27,6 +27,8 @@ export async function switchToLastUsed() {
 
 export const openNewTab = () => api.tabs.create({});
 
+export const closeTab = (tab) => api.tabs.remove(tab.id);
+
 export async function closeCurrentTab() {
   const current = await getCurrentTab();
   if (current) await api.tabs.remove(current.id);

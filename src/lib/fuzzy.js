@@ -4,7 +4,7 @@ const SEPARATORS = new Set([' ', '-', '_', '.', '/', ':', '?', '&', '=', '#', '|
 const URL_PENALTY = 4;
 // Average per-character score below which a match is treated as noise
 // (e.g. letters scattered across a long URL).
-const MIN_AVG_SCORE = 3;
+const MIN_AVG_SCORE = 4;
 
 const isBoundary = (text, i) =>
   i === 0 ||

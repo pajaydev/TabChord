@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>TabChord promo tile</title>
+    <style>
+      body {
+        margin: 0;
+      }
+      .tile {
+        width: 440px;
+        height: 280px;
+        display: flex;
+        align-items: center;
+        gap: 22px;
+        padding: 0 30px;
+        box-sizing: border-box;
+        background: linear-gradient(135deg, #1e1b4b, #312e81 45%, #0c4a6e);
+        color: #fff;
+        font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      }
+      img {
+        width: 104px;
+        height: 104px;
+        flex: none;
+        filter: drop-shadow(0 8px 20px rgb(0 0 0 / 0.35));
+      }
+      h1 {
+        margin: 0;
+        font-size: 38px;
+        letter-spacing: -0.5px;
+      }
+      p {
+        margin: 4px 0 16px;
+        color: #c7d2fe;
+        font-size: 16px;
+      }
+      .keys {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        color: #93c5fd;
+        font-size: 18px;
+      }
+      kbd {
+        min-width: 30px;
+        padding: 4px 8px;
+        border: 1px solid #6366f1;
+        border-bottom-width: 3px;
+        border-radius: 7px;
+        background: #1e1b4b;
+        color: #fff;
+        font: 600 17px ui-monospace, Menlo, monospace;
+        text-align: center;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="tile">
+      <img src="../icons/icon-128.png" alt="" />
+      <div>
+        <h1>TabChord</h1>
+        <p>tmux-style tab switching</p>
+        <div class="keys"><kbd>⌃</kbd><kbd>A</kbd> → <kbd>w</kbd></div>
+      </div>
+    </div>
+  </body>
+</html>

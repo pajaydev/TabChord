@@ -35,7 +35,7 @@ const prefixKey = (event) => keyFromEvent(event, { allowCtrl: true });
 // Listen immediately so a fast "prefix, w, query, Enter" isn't lost while settings load.
 document.addEventListener('keydown', onKeyDown);
 $('#settings-button').addEventListener('click', openSettings);
-$('#search-input').addEventListener('input', updateResults);
+$('#search-input').addEventListener('input', () => updateResults());
 $('#results').addEventListener('click', (event) => {
   const item = event.target.closest('li[data-index]');
   if (item) activateResult(Number(item.dataset.index));
@@ -173,12 +173,13 @@ async function enterSearch() {
   }
 }
 
-function updateResults() {
+/** Re-ranks for the current query. `keepSelection` keeps the cursor position (clamped). */
+function updateResults({ keepSelection = false } = {}) {
   const query = $('#search-input').value;
   const ranked = rankTabs(query, state.allTabs, state.activeTabId);
   state.totalMatches = ranked.length;
   state.results = ranked.slice(0, MAX_RESULTS);
-  state.selected = 0;
+  state.selected = keepSelection ? Math.min(state.selected, Math.max(0, state.results.length - 1)) : 0;
   $('#results').replaceChildren(...state.results.map(renderResult));
   $('#search-input').setAttribute('aria-expanded', String(state.results.length > 0));
 
@@ -200,6 +201,8 @@ function handleSearchKey(event) {
     moveSelection(-1);
   } else if (key === 'Enter') {
     requestActivate();
+  } else if ((ctrlKey && key.toLowerCase() === 'x') || (shiftKey && key === 'Delete')) {
+    closeSelected();
   } else {
     return;
   }
@@ -228,6 +231,20 @@ function updateSelection() {
       input.setAttribute('aria-activedescendant', item.id);
       item.scrollIntoView({ block: 'nearest' });
     }
+  }
+}
+
+/** Closes the highlighted tab and keeps the search open for the next one. */
+async function closeSelected() {
+  const result = state.results[state.selected];
+  if (!result) return;
+  try {
+    await tabs.closeTab(result.tab);
+    state.allTabs = state.allTabs.filter((t) => t.id !== result.tab.id);
+    updateResults({ keepSelection: true });
+    showStatus(`Closed "${result.tab.title || result.tab.url}"`);
+  } catch (error) {
+    showStatus(error.message, true);
   }
 }
 

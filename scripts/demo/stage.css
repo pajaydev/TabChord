@@ -186,3 +186,36 @@ body {
   font-size: 16px;
   font-weight: 500;
 }
+
+.dialog-layer[hidden] {
+  display: none;
+}
+
+.dialog-layer {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgb(0 0 0 / 0.45);
+}
+
+.options-dialog {
+  width: 460px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 0 20px 50px rgb(0 0 0 / 0.4);
+}
+
+.options-title {
+  padding: 10px 14px;
+  border-bottom: 1px solid #e3e3e3;
+  font-weight: 600;
+  color: #1f2328;
+}
+
+.options-dialog iframe {
+  display: block;
+  width: 100%;
+  border: 0;
+}

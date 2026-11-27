@@ -31,6 +31,23 @@ const stage = {
     $('#popup-anchor').replaceChildren();
   },
 
+  /** Shows the settings page the way Chrome embeds options_ui: a small dialog. */
+  async openOptions() {
+    const dialog = document.createElement('div');
+    dialog.className = 'options-dialog';
+    const title = document.createElement('div');
+    title.className = 'options-title';
+    title.textContent = 'TabChord – tmux-style Tab Switcher';
+    const frame = document.createElement('iframe');
+    frame.src = chrome.runtime.getURL('options/options.html');
+    dialog.append(title, frame);
+    $('#dialog-layer').replaceChildren(dialog);
+    $('#dialog-layer').hidden = false;
+    await new Promise((resolve) => frame.addEventListener('load', resolve, { once: true }));
+    await new Promise((resolve) => setTimeout(resolve, 150)); // settings load
+    frame.style.height = `${frame.contentDocument.documentElement.scrollHeight}px`;
+  },
+
   keycast(...keys) {
     const el = $('#keycast');
     el.replaceChildren(
