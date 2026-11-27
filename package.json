@@ -1,0 +1,35 @@
+{
+  "name": "tabchord",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Keyboard-first tab switcher for Chrome and Firefox with tmux-style prefix keys and fuzzy tab search.",
+  "keywords": [
+    "browser-extension",
+    "chrome-extension",
+    "firefox-addon",
+    "tabs",
+    "tab-switcher",
+    "keyboard",
+    "tmux",
+    "prefix-key",
+    "fuzzy-search",
+    "productivity"
+  ],
+  "license": "MIT",
+  "author": "Ajay Kumar",
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/unit/",
+    "test:e2e": "playwright test",
+    "lint:firefox": "npx --yes web-ext@8 lint --source-dir src",
+    "build": "rm -rf dist && mkdir -p dist && cd src && zip -qr ../dist/tabchord.zip . -x '*.DS_Store' -x '.*'",
+    "demo": "node scripts/demo/record.js",
+    "icons": "node scripts/icons/render.js"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.44.1"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

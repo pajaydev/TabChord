@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>TabChord</title>
+    <link rel="stylesheet" href="../styles/base.css" />
+    <link rel="stylesheet" href="popup.css" />
+    <script type="module" src="popup.js"></script>
+  </head>
+  <body>
+    <header>
+      <span class="brand">TabChord</span>
+      <button id="settings-button" class="icon-button" type="button" title="Shortcut settings" aria-label="Shortcut settings">⚙</button>
+    </header>
+
+    <section id="prefix-view" aria-label="Waiting for a follow-up key">
+      <p class="hint">Press a key…</p>
+      <ul id="hints" class="hints"></ul>
+    </section>
+
+    <section id="search-view" hidden>
+      <input
+        id="search-input"
+        type="text"
+        placeholder="Search tabs by title or URL"
+        autocomplete="off"
+        spellcheck="false"
+        role="combobox"
+        aria-expanded="false"
+        aria-controls="results"
+      />
+      <ul id="results" class="results" role="listbox" aria-label="Tabs"></ul>
+      <p id="empty" class="status" hidden>No matching tabs</p>
+      <p id="more" class="status" hidden></p>
+      <footer class="keys-help">
+        <span><kbd>↑</kbd><kbd>↓</kbd> move</span>
+        <span><kbd>Enter</kbd> switch</span>
+        <span><kbd>Esc</kbd> close</span>
+      </footer>
+    </section>
+
+    <p id="status" class="status" role="status" aria-live="polite"></p>
+    <p id="count" class="visually-hidden" aria-live="polite"></p>
+  </body>
+</html>

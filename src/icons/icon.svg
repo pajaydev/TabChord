@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#6366f1"/>
+      <stop offset="1" stop-color="#0ea5e9"/>
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="28" fill="url(#bg)"/>
+  <!-- back keycap: the prefix -->
+  <rect x="16" y="16" width="60" height="60" rx="14" fill="#fff" fill-opacity=".35"/>
+  <!-- front keycap (lip + face): the follow-up key -->
+  <rect x="42" y="46" width="70" height="70" rx="16" fill="#c7d2fe"/>
+  <rect x="42" y="42" width="70" height="66" rx="16" fill="#fff"/>
+  <!-- ⌃ (Ctrl) -->
+  <polyline points="60,85 77,67 94,85" fill="none" stroke="#4f46e5" stroke-width="11"
+            stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

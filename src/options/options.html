@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>TabChord shortcuts</title>
+    <link rel="stylesheet" href="../styles/base.css" />
+    <link rel="stylesheet" href="options.css" />
+    <script type="module" src="options.js"></script>
+  </head>
+  <body>
+    <form id="settings-form" novalidate>
+      <!-- Disabled until saved settings have loaded, so early clicks aren't lost or overwritten. -->
+      <fieldset id="settings-fields" class="fields" disabled>
+        <section>
+          <h2>Prefix key</h2>
+          <p class="row">
+            <span>Current: <kbd id="prefix-shortcut">…</kbd></span>
+            <button id="change-prefix" type="button">Change…</button>
+          </p>
+          <p id="prefix-help" class="muted">The browser owns this shortcut, so it's changed on its shortcuts page.</p>
+        </section>
+
+        <section>
+          <h2>Follow-up keys</h2>
+          <p class="muted">Click a box and press a key. Digits 1–9 are reserved for "jump to tab N".</p>
+          <table>
+            <tbody id="keymap-rows"></tbody>
+          </table>
+        </section>
+
+        <section>
+          <label class="row">
+            <input id="start-in-search" type="checkbox" />
+            Skip the follow-up key and open straight into search
+          </label>
+        </section>
+
+        <ul id="errors" class="errors" role="alert"></ul>
+
+        <div class="actions">
+          <button id="reset" type="button">Reset to defaults</button>
+          <span id="saved" class="muted" role="status" aria-live="polite"></span>
+          <button id="save" type="submit" class="primary">Save</button>
+        </div>
+      </fieldset>
+    </form>
+  </body>
+</html>
