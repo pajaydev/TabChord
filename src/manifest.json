@@ -35,7 +35,7 @@
   },
   "browser_specific_settings": {
     "gecko": {
-      "id": "tabchord@local.dev",
+      "id": "tabchord@ajaykumar.dev",
       "strict_min_version": "115.0",
       "data_collection_permissions": {
         "required": ["none"]
