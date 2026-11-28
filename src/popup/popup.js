@@ -4,8 +4,9 @@ import { ACTIONS, keyFromEvent, resolveKey } from '../lib/keymap.js';
 import { loadSettings } from '../lib/settings.js';
 import * as tabs from '../lib/tabs.js';
 
-// Rendering is cheap, but a list longer than this is useless without typing.
-const MAX_RESULTS = 200;
+// All matches are ranked, but rows are rendered lazily in chunks: building a
+// few hundred rows per keystroke is the main cost with many tabs open.
+const RENDER_CHUNK = 50;
 const $ = (selector) => document.querySelector(selector);
 
 const state = {
@@ -17,8 +18,8 @@ const state = {
   busy: false, // an action is running; ignore further keys
   allTabs: [],
   activeTabId: undefined,
-  totalMatches: 0,
   results: [],
+  rendered: 0, // how many of `results` have DOM rows
   selected: 0,
 };
 
@@ -36,6 +37,10 @@ const prefixKey = (event) => keyFromEvent(event, { allowCtrl: true });
 document.addEventListener('keydown', onKeyDown);
 $('#settings-button').addEventListener('click', openSettings);
 $('#search-input').addEventListener('input', () => updateResults());
+$('#results').addEventListener('scroll', (event) => {
+  const list = event.currentTarget;
+  if (list.scrollTop + list.clientHeight > list.scrollHeight - 200) renderRows(state.rendered + RENDER_CHUNK);
+});
 $('#results').addEventListener('click', (event) => {
   const item = event.target.closest('li[data-index]');
   if (item) activateResult(Number(item.dataset.index));
@@ -176,21 +181,28 @@ async function enterSearch() {
 /** Re-ranks for the current query. `keepSelection` keeps the cursor position (clamped). */
 function updateResults({ keepSelection = false } = {}) {
   const query = $('#search-input').value;
-  const ranked = rankTabs(query, state.allTabs, state.activeTabId);
-  state.totalMatches = ranked.length;
-  state.results = ranked.slice(0, MAX_RESULTS);
+  state.results = rankTabs(query, state.allTabs, state.activeTabId);
   state.selected = keepSelection ? Math.min(state.selected, Math.max(0, state.results.length - 1)) : 0;
-  $('#results').replaceChildren(...state.results.map(renderResult));
-  $('#search-input').setAttribute('aria-expanded', String(state.results.length > 0));
+  state.rendered = 0;
+  $('#results').replaceChildren();
+  renderRows(Math.max(RENDER_CHUNK, state.selected + 1));
+  $('#results').scrollTop = 0;
 
-  const hidden = state.totalMatches - state.results.length;
-  $('#more').hidden = hidden <= 0;
-  $('#more').textContent = `${hidden} more tab${hidden === 1 ? '' : 's'}. Keep typing to narrow down.`;
-  $('#empty').hidden = !state.tabsLoaded || state.results.length > 0;
-  if (state.tabsLoaded) {
-    $('#count').textContent = `${state.totalMatches} tab${state.totalMatches === 1 ? '' : 's'}`;
-  }
+  const count = state.results.length;
+  $('#search-input').setAttribute('aria-expanded', String(count > 0));
+  $('#empty').hidden = !state.tabsLoaded || count > 0;
+  if (state.tabsLoaded) $('#count').textContent = `${count} tab${count === 1 ? '' : 's'}`;
   updateSelection();
+}
+
+/** Appends DOM rows until at least `upTo` results are rendered. */
+function renderRows(upTo) {
+  const end = Math.min(state.results.length, upTo);
+  if (end <= state.rendered) return;
+  const rows = [];
+  for (let i = state.rendered; i < end; i++) rows.push(renderResult(state.results[i], i));
+  $('#results').append(...rows);
+  state.rendered = end;
 }
 
 function handleSearchKey(event) {
@@ -218,20 +230,22 @@ function moveSelection(delta) {
   const count = state.results.length;
   if (count === 0) return;
   state.selected = (state.selected + delta + count) % count;
+  renderRows(state.selected + 1);
   updateSelection();
 }
 
+/** Moves aria-selected from the previous row to the current one (O(1), not a full scan). */
 function updateSelection() {
   const input = $('#search-input');
-  input.removeAttribute('aria-activedescendant');
-  for (const item of $('#results').children) {
-    const isSelected = Number(item.dataset.index) === state.selected;
-    item.setAttribute('aria-selected', String(isSelected));
-    if (isSelected) {
-      input.setAttribute('aria-activedescendant', item.id);
-      item.scrollIntoView({ block: 'nearest' });
-    }
+  $('#results [aria-selected="true"]')?.setAttribute('aria-selected', 'false');
+  const item = document.getElementById(`result-${state.selected}`);
+  if (!item || state.results.length === 0) {
+    input.removeAttribute('aria-activedescendant');
+    return;
   }
+  item.setAttribute('aria-selected', 'true');
+  input.setAttribute('aria-activedescendant', item.id);
+  item.scrollIntoView({ block: 'nearest' });
 }
 
 /** Closes the highlighted tab and keeps the search open for the next one. */
@@ -258,6 +272,7 @@ function renderResult({ tab, titleIndices, urlIndices }, index) {
   li.id = `result-${index}`;
   li.dataset.index = index;
   li.setAttribute('role', 'option');
+  li.setAttribute('aria-selected', 'false');
 
   const icon = document.createElement('img');
   icon.className = 'favicon';

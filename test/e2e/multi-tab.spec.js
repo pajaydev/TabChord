@@ -49,7 +49,7 @@ test('search finds and switches to a tab in another window', async ({ context, e
     .toBe(otherWindow);
 });
 
-test('handles hundreds of tabs: caps the list and still finds any tab', async ({ context, extensionUrl, openTabs }) => {
+test('handles hundreds of tabs: renders lazily and still reaches every tab', async ({ context, extensionUrl, openTabs }) => {
   test.setTimeout(90_000);
   const observer = await openTabs([]);
   await observer.evaluate(async (urls) => {
@@ -64,12 +64,22 @@ test('handles hundreds of tabs: caps the list and still finds any tab', async ({
   const popup = await openPopup(context, extensionUrl);
   await popup.keyboard.press('w');
   const total = await tabCount(observer);
-  await expect(popup.locator('#results li')).toHaveCount(200);
-  await expect(popup.locator('#more')).toHaveText(`${total - 200} more tabs. Keep typing to narrow down.`);
+  const rows = popup.locator('#results li');
+  await expect(rows).toHaveCount(50); // first chunk only
+  await expect(popup.locator('#count')).toHaveText(`${total} tabs`);
+
+  // Scrolling to the bottom renders the next chunk.
+  await popup.locator('#results').evaluate((el) => el.scrollTo(0, el.scrollHeight));
+  await expect(rows).toHaveCount(100);
+
+  // Wrapping up from the first row reaches the very last tab.
+  await popup.locator('#results').evaluate((el) => el.scrollTo(0, 0));
+  await popup.keyboard.press('ArrowUp');
+  await expect(rows).toHaveCount(total);
+  await expect(rows.last()).toHaveAttribute('aria-selected', 'true');
 
   await popup.keyboard.type('report 217');
   await expect(popup.locator('#results li .title').first()).toHaveText('Report 217');
-  await expect(popup.locator('#more')).toBeHidden();
   await popup.keyboard.press('Enter');
   await expect.poll(() => activeTabTitle(observer)).toBe('Report 217');
 });

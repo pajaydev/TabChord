@@ -58,7 +58,8 @@ docs/               demo GIF, store assets and listing copy
 - **No background script.** The prefix is the `_execute_action` command, which opens the popup directly. That keeps it working on every page, including `chrome://` pages and PDFs where content scripts can't run.
 - **Keys typed while the popup loads are buffered**, including Enter, so a fast `prefix, w, query, Enter` lands on the right tab.
 - **Minimal permissions:** `tabs` (titles/URLs for search) and `storage` (settings). Results are rendered with DOM text nodes, never `innerHTML`.
-- **Known limits:** the browser decides which prefix combos are allowed (e.g. `Ctrl+T` is reserved); the search list shows at most 200 tabs at once.
+- **Fast with many tabs:** every tab is ranked on each keystroke, but result rows are rendered lazily in chunks of 50 as you scroll or arrow down.
+- **Known limits:** the browser decides which prefix combos are allowed (e.g. `Ctrl+T` is reserved).
 
 ## Releasing
 
