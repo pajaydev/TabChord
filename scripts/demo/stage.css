@@ -145,18 +145,17 @@ body {
 
 .popup-anchor iframe {
   display: block;
-  width: 440px;
-  border: 1px solid #d0d7de;
-  border-radius: 8px;
+  width: 560px;
+  border: 1px solid rgb(0 0 0 / 0.12);
+  border-radius: 12px;
   background: #fff;
   box-shadow: 0 12px 32px rgb(0 0 0 / 0.3);
 }
 
 .keycast {
   position: fixed;
-  left: 50%;
+  left: 70px;
   bottom: 80px;
-  transform: translateX(-50%);
   display: flex;
   gap: 8px;
   opacity: 0;

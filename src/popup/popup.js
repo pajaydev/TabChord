@@ -141,19 +141,56 @@ function showStatus(message, isError = false) {
   const status = $('#status');
   status.textContent = message;
   status.classList.toggle('error', isError);
+  $('#brand').hidden = Boolean(message);
+}
+
+// 20x20 stroke icons for the action list.
+const ICONS = {
+  search: 'M8.5 3a5.5 5.5 0 1 0 0 11a5.5 5.5 0 1 0 0-11M13 13l4 4',
+  last: 'M8 5L4 9l4 4M4 9h8a4 4 0 0 1 0 8h-1',
+  next: 'M4 10h12M11 5l5 5-5 5',
+  prev: 'M16 10H4M9 5l-5 5 5 5',
+  new: 'M10 4v12M4 10h12',
+  close: 'M5 5l10 10M15 5L5 15',
+  settings: 'M10 7.5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0-5M10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2',
+  jump: 'M7 3l-2 14M15 3l-2 14M3.5 7.5h14M2.5 12.5h14',
+  page: 'M5.5 2.5h6l3.5 3.5v11.5h-9.5zM11.5 2.5v3.5h3.5',
+};
+
+function icon(name, className = 'action-glyph') {
+  const svgNS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(svgNS, 'svg');
+  svg.setAttribute('viewBox', '0 0 20 20');
+  svg.setAttribute('aria-hidden', 'true');
+  const path = document.createElementNS(svgNS, 'path');
+  path.setAttribute('d', ICONS[name]);
+  svg.append(path);
+  const wrap = document.createElement('span');
+  wrap.className = className;
+  wrap.append(svg);
+  return wrap;
 }
 
 function renderHints() {
-  const items = ACTIONS.map(({ id, label }) => hint(state.keymap[id], label));
-  items.push(hint('1–9', 'Jump to tab N'), hint('Esc', 'Cancel'));
-  $('#hints').replaceChildren(...items);
+  const rows = ACTIONS.map(({ id, label }) => hintRow(id, label, state.keymap[id]));
+  rows.push(hintRow('jump', 'Jump to tab N', '1–9', { clickable: false }));
+  $('#hints').replaceChildren(...rows);
 }
 
-function hint(key, label) {
+function hintRow(id, label, key, { clickable = true } = {}) {
   const li = document.createElement('li');
+  li.className = 'row';
+  if (clickable) {
+    li.addEventListener('click', () => !state.busy && handlePrefixKey(key));
+  } else {
+    li.style.cursor = 'default';
+  }
+  const text = document.createElement('span');
+  text.className = 'label';
+  text.textContent = label;
   const kbd = document.createElement('kbd');
   kbd.textContent = key;
-  li.append(kbd, label);
+  li.append(icon(id), text, kbd);
   return li;
 }
 
@@ -161,6 +198,7 @@ function hint(key, label) {
 
 async function enterSearch() {
   state.mode = 'search';
+  document.body.dataset.mode = 'search';
   showStatus('');
   $('#prefix-view').hidden = true;
   $('#search-view').hidden = false;
@@ -170,6 +208,10 @@ async function enterSearch() {
     const [allTabs, current] = await Promise.all([tabs.getAllTabs(), tabs.getCurrentTab()]);
     state.allTabs = allTabs;
     state.activeTabId = current?.id;
+    state.currentWindowId = current?.windowId;
+    // "Window 2" badges only make sense with more than one window.
+    const windowIds = [...new Set(allTabs.map((t) => t.windowId))].sort((a, b) => a - b);
+    state.windowNumbers = windowIds.length > 1 ? new Map(windowIds.map((id, i) => [id, i + 1])) : new Map();
     state.tabsLoaded = true;
     updateResults();
     if (state.pendingEnter) activateResult(state.selected);
@@ -189,6 +231,8 @@ function updateResults({ keepSelection = false } = {}) {
   $('#results').scrollTop = 0;
 
   const count = state.results.length;
+  $('#section-title').textContent = query.trim() ? 'Tabs' : 'Recently used';
+  $('#section-count').textContent = state.tabsLoaded ? String(count) : '';
   $('#search-input').setAttribute('aria-expanded', String(count > 0));
   $('#empty').hidden = !state.tabsLoaded || count > 0;
   if (state.tabsLoaded) $('#count').textContent = `${count} tab${count === 1 ? '' : 's'}`;
@@ -267,32 +311,60 @@ function activateResult(index) {
   if (result) run(() => tabs.activateTab(result.tab));
 }
 
+/** Short origin for the subtitle: "github.com", "chrome://settings", "data:". */
+function displayHost(url = '') {
+  try {
+    const { protocol, host } = new URL(url);
+    if (protocol === 'http:' || protocol === 'https:') return host;
+    return host ? `${protocol}//${host}` : protocol;
+  } catch {
+    return url;
+  }
+}
+
+function badge(text) {
+  const el = document.createElement('span');
+  el.className = 'badge';
+  el.textContent = text;
+  return el;
+}
+
 function renderResult({ tab, titleIndices, urlIndices }, index) {
   const li = document.createElement('li');
+  li.className = 'row';
   li.id = `result-${index}`;
   li.dataset.index = index;
   li.setAttribute('role', 'option');
   li.setAttribute('aria-selected', 'false');
 
-  const icon = document.createElement('img');
-  icon.className = 'favicon';
-  icon.alt = '';
+  const fallback = () => icon('page', 'favicon favicon-fallback');
+  let favicon = fallback();
   if (/^(https?|data):/.test(tab.favIconUrl ?? '')) {
-    icon.src = tab.favIconUrl;
-    icon.addEventListener('error', () => (icon.style.visibility = 'hidden'));
-  } else {
-    icon.style.visibility = 'hidden';
+    favicon = document.createElement('img');
+    favicon.className = 'favicon';
+    favicon.alt = '';
+    favicon.src = tab.favIconUrl;
+    favicon.addEventListener('error', () => favicon.replaceWith(fallback()), { once: true });
   }
 
-  const title = document.createElement('div');
+  const main = document.createElement('span');
+  main.className = 'row-main';
+  const title = document.createElement('span');
   title.className = 'title';
   title.append(highlight(tab.title || tab.url || 'Untitled', titleIndices));
+  const subtitle = document.createElement('span');
+  subtitle.className = 'subtitle';
+  // Show the full URL only when the match is in it; otherwise just the host.
+  subtitle.append(urlIndices.length ? highlight(tab.url ?? '', urlIndices) : displayHost(tab.url));
+  main.append(title, subtitle);
 
-  const url = document.createElement('div');
-  url.className = 'url';
-  url.append(highlight(tab.url ?? '', urlIndices));
+  const accessories = document.createElement('span');
+  accessories.className = 'accessories';
+  if (tab.id === state.activeTabId) accessories.append(badge('Current'));
+  const windowNumber = state.windowNumbers?.get(tab.windowId);
+  if (windowNumber && tab.windowId !== state.currentWindowId) accessories.append(badge(`Window ${windowNumber}`));
 
-  li.append(icon, title, url);
+  li.append(favicon, main, accessories);
   return li;
 }
 

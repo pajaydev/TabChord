@@ -7,7 +7,10 @@ import { activeTabTitle, expect, test } from './fixtures.js';
 test('prefix view lists the follow-up keys', async ({ context, extensionUrl }) => {
   const popup = await context.newPage();
   await popup.goto(extensionUrl('popup/popup.html'));
-  await expect(popup.locator('#hints li')).toContainText(['wSearch tabs', 'lLast used tab']);
+  const keyFor = (label) => popup.locator('#hints li', { hasText: label }).locator('kbd');
+  await expect(keyFor('Search tabs')).toHaveText('w');
+  await expect(keyFor('Last used tab')).toHaveText('l');
+  await expect(keyFor('Jump to tab N')).toHaveText('1–9');
 });
 
 test('w → fuzzy search → Enter switches to the matching tab', async ({ context, extensionUrl, openTabs }) => {
@@ -55,6 +58,14 @@ test('digit keys jump to the Nth tab', async ({ context, extensionUrl, openTabs 
   await expect.poll(() => activeTabTitle(observer)).toBe('First');
 });
 
+test('action rows are clickable', async ({ context, extensionUrl }) => {
+  const popup = await context.newPage();
+  await popup.goto(extensionUrl('popup/popup.html'));
+  await popup.locator('#hints li', { hasText: 'Search tabs' }).click();
+  await expect(popup.locator('#search-view')).toBeVisible();
+  await expect(popup.locator('body')).toHaveAttribute('data-mode', 'search');
+});
+
 test('unbound keys show a message instead of acting', async ({ context, extensionUrl }) => {
   const popup = await context.newPage();
   await popup.goto(extensionUrl('popup/popup.html'));
@@ -74,7 +85,7 @@ test('settings: rebinding a key is saved and used by the popup', async ({ contex
 
   const popup = await context.newPage();
   await popup.goto(extensionUrl('popup/popup.html'));
-  await expect(popup.locator('#hints li').first()).toHaveText('sSearch tabs');
+  await expect(popup.locator('#hints li', { hasText: 'Search tabs' }).locator('kbd')).toHaveText('s');
   await popup.keyboard.press('s');
   await expect(popup.locator('#search-view')).toBeVisible();
 });
