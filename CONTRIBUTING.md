@@ -26,7 +26,7 @@ npm run demo           # re-records docs/demo.gif (needs ffmpeg; opens a Chrome 
 npm run store-assets   # renders store screenshots + promo tile into docs/store/
 ```
 
-Please run `npm test` and `npm run test:e2e` before opening a pull request. CI runs both, plus the Firefox lint.
+Please run `npm test` and `npm run test:e2e` before opening a pull request. CI runs the unit tests, the Firefox lint and the build; the e2e tests run locally only (they need a real Chromium).
 
 ## Layout
 
