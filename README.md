@@ -1,5 +1,7 @@
 # TabChord
 
+[![Chrome Web Store](https://img.shields.io/chrome-web-store/v/fplflfedeckcoiabdcbhmbehnbkamabp?label=Chrome%20Web%20Store)](https://chromewebstore.google.com/detail/fplflfedeckcoiabdcbhmbehnbkamabp) [![Firefox Add-ons](https://img.shields.io/amo/v/tabchord?label=Firefox%20Add-ons)](https://addons.mozilla.org/firefox/addon/tabchord/)
+
 **A tmux-style tab switcher for Chrome and Firefox.** Press a prefix key, then one key, to search, flip, jump to, open or close tabs, without touching the mouse.
 
 ![TabChord demo: prefix key, fuzzy search, last-used and jump-to-tab](docs/demo.gif)
@@ -8,21 +10,15 @@
 
 ### Chrome, Edge, Brave, Arc
 
-> Chrome Web Store listing: coming soon.
+**[Install from the Chrome Web Store](https://chromewebstore.google.com/detail/fplflfedeckcoiabdcbhmbehnbkamabp)**
 
-1. Download **[tabchord.zip](https://github.com/pajaydev/TabChord/releases/latest/download/tabchord.zip)** and unzip it.
-2. Open `chrome://extensions` and turn on **Developer mode** (top right).
-3. Click **Load unpacked** and select the unzipped folder.
+Then press **Ctrl+A** (Alt+A on Windows/Linux) on any tab. If nothing happens, another extension may already use that shortcut: set one at `chrome://extensions/shortcuts`.
 
 ### Firefox
 
-> Firefox Add-ons listing: coming soon.
+**[Install from Firefox Add-ons](https://addons.mozilla.org/firefox/addon/tabchord/)**
 
-1. Download **[tabchord.zip](https://github.com/pajaydev/TabChord/releases/latest/download/tabchord.zip)** and unzip it.
-2. Open `about:debugging#/runtime/this-firefox` and click **Load Temporary Add-on…**.
-3. Select `manifest.json` in the unzipped folder.
-
-Firefox removes temporary add-ons when it restarts; the Add-ons listing installs permanently.
+Then press **Ctrl+A** (Alt+A on Windows/Linux) on any tab. To change it: `about:addons` → ⚙ → **Manage Extension Shortcuts**.
 
 ## Usage
 
